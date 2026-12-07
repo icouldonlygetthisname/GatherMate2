@@ -16,6 +16,8 @@ Upstream addon by Nevcairiel. This repo is a real GitHub fork: `origin` = github
 - `_forever_\Interface\AddOns\GatherMate2` is not a CurseForge package. It is built from this repo's committed HEAD by `E:\VScode\_tools\build-forever.ps1 -Deploy`, which also builds Routes. Commit first; uncommitted changes aren't included.
 - The build needs HereBeDragons-2.0 minor 35+ (Forever world map data). The script takes it from `_tools\HereBeDragons` (upstream master), not from the retail package (minor 33).
 - `@localization@` tokens stay unsubstituted, so the build is English only. The storage addons are left out (they only load on the `standard` game type). `GatherMate2_Data` is left out too: Forever uses the Classic Era uiMapIDs (`1411`-`1458`, e.g. Elwynn `1429`), and the data addon has no nodes on them. Its vanilla zones are retail map IDs with post-Cataclysm spawns, so they can't be remapped.
+- Forever-only node names (e.g. Large Chunk of Amber) are added in `Constants.lua` with IDs 1900+. Drop a local ID once upstream adds the node. When 1902 Poor Copper Vein was dropped, saved nodes were migrated to upstream's 201.
+- Friends install the Forever build from this fork's GitHub Releases (e.g. `1.52.5-forever.1` = `fdb63ec`), zipped from the `build-forever.ps1` output with `C:\Windows\System32\tar.exe`.
 - Once upstream releases a version with Forever support (`git tag --contains 6b4b54b`), prefer the official package.
 
 ## Upstream overlap
@@ -27,3 +29,7 @@ Upstream PR #64 (`26d58dd`) fixes the same error with an early return in `Collec
 - Match upstream style: tabs, no `;`, `GatherMate:`/`Collector:` methods.
 - Upstream CI runs luacheck (`.luacheckrc`). Keep new globals out of the code, or add them there. Run `E:\VScode\_tools\bin\luacheck.exe . --no-color -q` before committing (currently 0 warnings).
 - The fork is public. Pushing branches to `origin` is fine. Opening PRs against `upstream` is outward-facing, so ask first.
+
+## Keeping this file out of upstream
+
+This CLAUDE.md belongs to the fork only. Start every branch meant for an upstream PR from `upstream/master` (`git switch -c <name> upstream/master`), never from this fork's own branches, which carry this file. Before opening the PR, `git diff --stat upstream/master...<name>` must not list CLAUDE.md. A .gitignore can't do this: the file is tracked, so git ignores the ignore rule.
