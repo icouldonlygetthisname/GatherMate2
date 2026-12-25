@@ -10,6 +10,10 @@ Upstream addon by Nevcairiel. This repo is a real GitHub fork: `origin` = github
 - The fix isn't marked with a `--Local fix`-style comment. To check whether it's in the game folder: `grep -n "issecretvalue(name)" GatherMate2.lua`.
 - `GatherMate2_Data` (sibling folder) is a separate addon. Don't touch it from here.
 
+## Recording on mouse over
+
+`Collector:HoverNode` calls `AddNode`, not `AddNodeChecked`, on purpose: `AddNodeChecked` deletes the same node nearby and re-adds it at the new position, so hovering would replace accurate positions with the player's rough one.
+
 ## WoW Forever
 
 - Forever (product `wowf`, interface `16001`, `WOW_PROJECT_ID == WOW_PROJECT_CAMELOT`) runs on the mainline client. Upstream handles it in the code; check its API with the `forever` branch of wow-ui-source (`git -C E:/VScode/_tools/wow-ui-source fetch --depth 1 origin forever:refs/remotes/origin/forever`).
