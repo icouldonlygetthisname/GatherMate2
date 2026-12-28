@@ -283,8 +283,8 @@ end
 ]]
 local hoverTypes = { "Mining", "Herb Gathering", "Fishing" }
 -- a node of the same kind this close (in yards) is taken to be the one under the mouse
--- pools sit closer together than ore and herbs: same-name pools have been fished 37 yards apart
-local hoverRange = { ["Mining"] = 50, ["Herb Gathering"] = 50, ["Fishing"] = 25 }
+-- pools sit closer together than ore and herbs, so they use the same 15 yards as fishing them does
+local hoverRange = { ["Mining"] = 50, ["Herb Gathering"] = 50, ["Fishing"] = 15 }
 -- nodes added by hovering, so gathering one can replace its rough position
 -- saved account-wide: the character that gathers is often not the one that hovered
 local hoverNodes
