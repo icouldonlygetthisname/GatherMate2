@@ -283,7 +283,8 @@ end
 ]]
 local hoverTypes = { "Mining", "Herb Gathering", "Fishing" }
 -- a node of the same kind this close (in yards) is taken to be the one under the mouse
-local HOVER_RANGE = 50
+-- pools sit closer together than ore and herbs: same-name pools have been fished 37 yards apart
+local hoverRange = { ["Mining"] = 50, ["Herb Gathering"] = 50, ["Fishing"] = 25 }
 -- nodes added by hovering, so gathering one can replace its rough position
 -- saved account-wide: the character that gathers is often not the one that hovered
 local hoverNodes
@@ -322,7 +323,7 @@ function Collector:AddHoverNode(nodeType, nodeID, what)
 
 	-- never replace a known node, its position is likely better than ours
 	local rares = GatherMate.rareNodes
-	for _, id in GatherMate:FindNearbyNode(zone, x, y, nodeType, HOVER_RANGE, true) do
+	for _, id in GatherMate:FindNearbyNode(zone, x, y, nodeType, hoverRange[nodeType], true) do
 		if id == nodeID or (rares[id] and rares[id][nodeID]) or (rares[nodeID] and rares[nodeID][id]) then return end
 	end
 
@@ -334,10 +335,11 @@ end
 	a node was gathered at x, y: drop the rough copy that hovering over it left nearby
 ]]
 function Collector:RemoveHoverNodes(zone, x, y, nodeType, what)
+	if not hoverRange[nodeType] then return end
 	local nodeID = GatherMate:GetIDForNode(nodeType, what)
 	local gathered = GatherMate:EncodeLoc(x, y)
 	hoverNodes[HoverKey(zone, nodeType, gathered)] = nil
-	for coord, id in GatherMate:FindNearbyNode(zone, x, y, nodeType, HOVER_RANGE, true) do
+	for coord, id in GatherMate:FindNearbyNode(zone, x, y, nodeType, hoverRange[nodeType], true) do
 		local key = HoverKey(zone, nodeType, coord)
 		if id == nodeID and hoverNodes[key] then
 			hoverNodes[key] = nil

@@ -22,8 +22,8 @@ Originally based on upstream `1.52.3-6` (`fc55711`). Now merged with upstream `m
 Hovering over a herb, ore node or fishing pool records it, without gathering it or having the profession. The node database is shared account-wide, so what one character passes is on every character's map.
 
 - The game doesn't give addons a node's position (`ClosestGameObjectPosition` returns secret values), so the node is saved where the player stands.
-- Nothing is added if the same node (or its rare/normal counterpart) is already recorded within 50 yards. Existing nodes are never moved.
-- Gathering a node within 50 yards of a hovered position replaces that rough position, also in a later session or on another character. The rough ones are remembered in `GatherMate2DB.global.hoverNodes`.
+- Nothing is added if the same node (or its rare/normal counterpart) is already recorded within 50 yards (25 for fishing pools, which sit closer together). Existing nodes are never moved.
+- Gathering a node within that same distance of a hovered position replaces that rough position, also in a later session or on another character. The rough ones are remembered in `GatherMate2DB.global.hoverNodes`.
 - A database locked in the options stays locked for hovering too.
 
 ## Upstream status
