@@ -61,12 +61,14 @@ read_globals = {
 
 	-- FrameXML
 	"CreateFromMixins",
+	"Enum",
 	"GameTooltip",
 	"MapCanvasDataProviderMixin",
 	"MapCanvasPinMixin",
 	"Minimap",
 	"MinimapCluster",
 	"Settings",
+	"TooltipDataProcessor",
 	"UIParent",
 	"WorldMapFrame",
 

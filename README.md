@@ -17,6 +17,15 @@ Originally based on upstream `1.52.3-6` (`fc55711`). Now merged with upstream `m
 - `Collector.lua`, `Collector:SpellStarted`: skip the name lookup when `target` is secret, and fall back to the tooltip lookup (`GetWorldTarget`) the same way an unknown name already does.
 - `GatherMate2.lua`, `GatherMate:GetIDForNode`: return `nil` for a secret or `nil` name, or an unknown node type, instead of indexing with it. This protects every caller, not just the collector.
 
+## Recording nodes on mouse over (`Collector.lua`, marked `Local fix`)
+
+Hovering over a herb, ore node or fishing pool records it, without gathering it or having the profession. The node database is shared account-wide, so what one character passes is on every character's map.
+
+- The game doesn't give addons a node's position (`ClosestGameObjectPosition` returns secret values), so the node is saved where the player stands.
+- Nothing is added if the same node (or its rare/normal counterpart) is already recorded within 50 yards (15 for fishing pools, the same as when fishing them). Existing nodes are never moved.
+- Gathering a node within that same distance of a hovered position replaces that rough position, also in a later session or on another character. The rough ones are remembered in `GatherMate2DB.global.hoverNodes`.
+- A database locked in the options stays locked for hovering too.
+
 ## Upstream status
 
 Upstream merged a fix for the same error in [#64](https://github.com/Nevcairiel/GatherMate2/pull/64) (`26d58dd`, 2026-10-07). It returns early from `SpellStarted` when the target is secret, so that cast records nothing, not even from the tooltip. It is merged into this branch, and the two checks sit side by side without conflict. As of 2026-11-01 it is on upstream `master` but not in a tagged release (latest tag `1.52.3`).

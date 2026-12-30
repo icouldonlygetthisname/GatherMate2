@@ -69,6 +69,7 @@ local cos = math.cos
 ]]
 function Collector:OnEnable()
 	self:RegisterGatherEvents()
+	self:RegisterHover()
 end
 
 --[[
@@ -271,8 +272,80 @@ function Collector:addItem(skill,what)
 	if added then
 		lastNode = what
 		lastNodeCoords = foundCoord
+		self:RemoveHoverNodes(zone, x, y, node_type, what)
 	end
 	self:GatherCompleted()
+end
+
+--[[
+	Local fix: record herbs, ore and fishing pools on mouse over, without gathering them.
+	The node's own position isn't available to addons, so these are saved at the player's position.
+]]
+local hoverTypes = { "Mining", "Herb Gathering", "Fishing" }
+-- a node of the same kind this close (in yards) is taken to be the one under the mouse
+-- pools sit closer together than ore and herbs, so they use the same 15 yards as fishing them does
+local hoverRange = { ["Mining"] = 50, ["Herb Gathering"] = 50, ["Fishing"] = 15 }
+-- nodes added by hovering, so gathering one can replace its rough position
+-- saved account-wide: the character that gathers is often not the one that hovered
+local hoverNodes
+
+local function HoverKey(zone, nodeType, coord)
+	return zone .. ":" .. nodeType .. ":" .. coord
+end
+
+function Collector:RegisterHover()
+	GatherMate.db.global.hoverNodes = GatherMate.db.global.hoverNodes or {}
+	hoverNodes = GatherMate.db.global.hoverNodes
+	if not TooltipDataProcessor then return end
+	-- world objects only, minimap tooltips have their own type
+	TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Object, function(tooltip, data)
+		if tooltip ~= GameTooltip then return end
+		local line = data and data.lines and data.lines[1]
+		if line then self:HoverNode(line.leftText) end
+	end)
+end
+
+function Collector:HoverNode(what)
+	if issecretvalue(what) or not what then return end
+	for _, nodeType in ipairs(hoverTypes) do
+		local nodeID = GatherMate:GetIDForNode(nodeType, what)
+		if nodeID then
+			return self:AddHoverNode(nodeType, nodeID, what)
+		end
+	end
+end
+
+function Collector:AddHoverNode(nodeType, nodeID, what)
+	if GatherMate.db.profile.dbLocks[nodeType] then return end
+	local x, y, zone = GatherMate.HBD:GetPlayerZonePosition()
+	if not x or not y or GatherMate.mapBlacklist[zone] then return end
+	zone = GatherMate.phasing[zone] or zone
+
+	-- never replace a known node, its position is likely better than ours
+	local rares = GatherMate.rareNodes
+	for _, id in GatherMate:FindNearbyNode(zone, x, y, nodeType, hoverRange[nodeType], true) do
+		if id == nodeID or (rares[id] and rares[id][nodeID]) or (rares[nodeID] and rares[nodeID][id]) then return end
+	end
+
+	GatherMate:AddNode(zone, x, y, nodeType, what)
+	hoverNodes[HoverKey(zone, nodeType, GatherMate:EncodeLoc(x, y))] = true
+end
+
+--[[
+	a node was gathered at x, y: drop the rough copy that hovering over it left nearby
+]]
+function Collector:RemoveHoverNodes(zone, x, y, nodeType, what)
+	if not hoverRange[nodeType] then return end
+	local nodeID = GatherMate:GetIDForNode(nodeType, what)
+	local gathered = GatherMate:EncodeLoc(x, y)
+	hoverNodes[HoverKey(zone, nodeType, gathered)] = nil
+	for coord, id in GatherMate:FindNearbyNode(zone, x, y, nodeType, hoverRange[nodeType], true) do
+		local key = HoverKey(zone, nodeType, coord)
+		if id == nodeID and hoverNodes[key] then
+			hoverNodes[key] = nil
+			GatherMate:RemoveNodeByID(zone, nodeType, coord)
+		end
+	end
 end
 
 --[[
